@@ -1,0 +1,180 @@
+/* 桌面中控 · 浅色 · iPad 横屏一屏铺满（1024×768 / 1080×810 CSS px）
+   色值取 dataviz 参考调色板：系列 1/2 蓝橙（validate_palette 亮色 PASS），
+   状态色固定、总配图标 + 文字；正文墨色对卡面对比 ≥ 7:1，坐标轴灰仅用于刻度 */
+
+:root {
+  color-scheme: light;
+  --page: #efeee9;
+  --surface: #fcfcfb;
+  --ink-1: #0b0b0b;
+  --ink-2: #52514e;
+  --ink-3: #898781;
+  --grid: #e1e0d9;
+  --base: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.08);
+  --s1: #2a78d6;
+  --s1-track: #cde2fb;
+  --s2: #eb6834;
+  --good: #0ca30c;
+  --warn: #fab219;
+  --crit: #d03b3b;
+  --radius: 18px;
+  --gap: 12px;
+  font-family: system-ui, -apple-system, "PingFang SC", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+/* .chip 等写了 display 的元素会盖掉 hidden 属性，CPU 越过阈值一次后「偏高」就再也收不回 */
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--page); color: var(--ink-1);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+}
+a { color: inherit; text-decoration: none; }
+h2, p { margin: 0; }
+
+.app {
+  height: 100vh;
+  padding: max(14px, env(safe-area-inset-top)) 24px max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+}
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgba(11, 11, 11, 0.04);
+}
+svg { display: block; }
+
+/* ---------- 顶栏：总体状态 + 时钟 ---------- */
+.top { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 4px; }
+.summary { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.summary-icon { width: 36px; height: 36px; flex: none; }
+.summary-icon svg, .svc-icon svg, .chip svg { width: 100%; height: 100%; }
+.summary-title { display: block; font-size: 26px; font-weight: 600; line-height: 1.15; }
+.summary-sub { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.clock { text-align: right; flex: none; }
+.clock-time { font-size: 44px; font-weight: 500; line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock-date { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+
+/* ---------- 指标卡 ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); min-height: 0; }
+.tile { display: flex; flex-direction: column; padding: 10px 18px 12px; }
+.tile-head { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+.tile-label { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.tile-value { margin-top: 4px; display: flex; align-items: baseline; white-space: nowrap; }
+.tile-value .num { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.tile-value .unit { margin-left: 5px; font-size: 18px; font-weight: 500; color: var(--ink-2); }
+.tile-sub { margin-top: 4px; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meter-wrap { margin-top: 9px; }
+.meter { height: 8px; border-radius: 4px; background: var(--s1-track); overflow: hidden; }
+.meter-fill { height: 100%; min-width: 8px; border-radius: 4px; background: var(--s1); transition: width 0.6s; }
+.meter-fill.empty { min-width: 0; }
+.meter-fill.warn { background: var(--warn); }
+.meter-fill.crit { background: var(--crit); }
+
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 6px; border-radius: 11px; font-size: 12px; font-weight: 600; }
+.chip svg { width: 14px; height: 14px; }
+.chip.warn { background: rgba(250, 178, 25, 0.2); }
+.chip.crit { background: rgba(208, 59, 59, 0.12); }
+
+/* ---------- 流量曲线 ---------- */
+.charts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+/* 左栏两张曲线上下排（全屋上网 / 磁盘读写），右栏设备表占满高度 */
+.chart-stack { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+.chart-stack .chart { padding: 9px 16px 3px; }
+/* 叠放的曲线卡：标题、副标题、图例压成一行，把高度让给曲线 */
+.chart-stack .chart-head { align-items: center; }
+.chart-stack .chart-head > div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.chart-stack .chart-sub { margin-top: 0; font-size: 12px; }
+.chart-stack .legend { gap: 16px; }
+.chart-stack .legend li { flex-direction: row; align-items: baseline; gap: 6px; }
+.chart-stack .lg-val { margin-top: 0; font-size: 17px; }
+.chart-stack .lg-peak { display: none; }   /* 峰值看曲线顶端即可，触摸十字线可读具体值 */
+.chart-stack .plot { margin-top: 14px; }   /* 顶部刻度字画在图区上方，留出位置不压标题 */
+.chart { display: flex; flex-direction: column; padding: 14px 18px 8px; min-height: 0; }
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.chart-title { font-size: 17px; font-weight: 600; }
+.chart-sub { margin-top: 4px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.legend { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; flex-direction: column; align-items: flex-end; }
+.lg-name { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.lg-key { width: 14px; height: 2px; border-radius: 1px; }
+.lg-val { margin-top: 3px; font-size: 22px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.lg-val small { margin-left: 3px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.lg-peak { margin-top: 2px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+.plot { position: relative; flex: 1; min-height: 0; margin-top: 10px; touch-action: none; }
+.plot svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+.gridline { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.baseline { stroke: var(--base); stroke-width: 1; shape-rendering: crispEdges; }
+.axis-label { font-size: 11.5px; fill: var(--ink-3); }
+.series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.enddot { stroke: var(--surface); stroke-width: 2; }
+.xhair { position: absolute; top: 4px; width: 1px; background: var(--base); pointer-events: none; }
+.tip {
+  position: absolute; top: 2px; padding: 8px 11px; border-radius: 10px; pointer-events: none; white-space: nowrap;
+  background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 6px 18px rgba(11, 11, 11, 0.1);
+  font-size: 12px; color: var(--ink-2);
+}
+.tip-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.tip-row i { width: 10px; height: 2px; border-radius: 1px; }
+.tip-row b { font-size: 14px; font-weight: 600; color: var(--ink-1); }
+
+/* ---------- 服务状态（Uptime Kuma）：一行一项，数字列右对齐、等宽数字 ---------- */
+.services { padding: 0 0 4px; overflow: hidden; }
+.svc-row {
+  display: grid; align-items: center; column-gap: 14px; height: 23px; padding: 0 18px;
+  grid-template-columns: 104px 168px minmax(112px, 1fr) 64px 62px 58px minmax(180px, 2.4fr);
+}
+.svc-row + .svc-row { border-top: 1px solid var(--grid); }
+.svc-head { height: 26px; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.num-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svc-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.svc-name b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svc-icon { width: 14px; height: 14px; flex: none; }
+.svc-target { font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.svc-state { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svc-row .num-cell { font-size: 13px; }
+.svc-head .num-cell { font-size: 12.5px; }
+.svc-beats { width: 100%; height: 12px; }
+.beats-head { display: flex; align-items: center; gap: 12px; min-width: 0; white-space: nowrap; }
+.beats-updated { margin-left: auto; }
+.beat-key { display: inline-flex; align-items: center; gap: 4px; }
+.beat-key i { width: 4px; height: 11px; border-radius: 2px; }
+.beat-key i + i { margin-left: 6px; }
+.beat-key .ok { background: rgba(12, 163, 12, 0.32); }
+.beat-key .bad { background: var(--crit); }
+.svc-empty { padding: 18px; font-size: 14px; color: var(--ink-2); }
+.svc-row.down { background: rgba(208, 59, 59, 0.06); }
+.svc-row.down .svc-state { color: var(--crit); font-weight: 600; }
+
+/* ---------- 设备（路由器）：按流量排序，在用的绿点粗体，放不下时空闲的折成一行 ---------- */
+.devices { display: flex; flex-direction: column; padding: 14px 18px 8px; min-height: 0; overflow: hidden; }
+.dev-count { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.dev-count b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dev-count span { font-size: 13px; color: var(--ink-2); }
+.dev-row {
+  display: grid; align-items: center; column-gap: 10px; height: 24px;
+  grid-template-columns: minmax(0, 1fr) 40px 48px 72px 72px;
+}
+.dev-head { margin-top: 8px; height: 22px; font-size: 12px; font-weight: 500; color: var(--ink-2); border-bottom: 1px solid var(--grid); }
+#dev-list { flex: 1; min-height: 0; overflow: hidden; }   /* 撑满卡片剩余高度，按它算放得下几行 */
+.dev-name { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13.5px; }
+.dev-name b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dev-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--base); }
+.dev-row.active .dev-dot { background: var(--good); }
+.dev-row.active .dev-name b { font-weight: 600; }
+.dev-link, .dev-age { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.dev-row .num-cell { font-size: 13px; }
+.dev-row:not(.active) .num-cell { color: var(--ink-3); }
+.dev-more { padding-top: 3px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 数据中断：保留上次画面、降低不透明度，不闪骨架 */
+.kpis, .charts, .services, .chart, .devices { transition: opacity 0.4s; }
+.app[data-glances="stale"] .kpis, .app[data-glances="stale"] .charts { opacity: 0.45; }
+.app[data-kuma="stale"] .services { opacity: 0.45; }
+.app[data-dev="stale"] .devices, .app[data-dev="stale"] #chart-net { opacity: 0.45; }

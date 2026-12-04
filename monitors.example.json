@@ -1,0 +1,6 @@
+[
+  ["Router", "ping", "192.0.2.1"],
+  ["NAS", "ping", "192.0.2.10"],
+  ["Dashboard", "http", "http://192.0.2.10:3000"],
+  ["DNS", "dns", "example.com@192.0.2.1"]
+]

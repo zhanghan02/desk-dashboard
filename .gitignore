@@ -1,0 +1,6 @@
+.env
+uptime-kuma.env
+monitors.json
+data/
+__pycache__/
+*.pyc

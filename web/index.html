@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Desk Dashboard">
+<meta name="theme-color" content="#efeee9">
+<title>Desk Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 只读看板：全页不放跳转链接，常驻屏误触不会离开；只有曲线图保留触摸读数 -->
+<main class="app" id="app" data-glances="loading" data-kuma="loading">
+
+  <header class="top">
+    <div class="summary" id="summary">
+      <span class="summary-icon" id="summary-icon" aria-hidden="true"></span>
+      <span class="summary-text">
+        <span class="summary-title" id="summary-title">正在连接…</span>
+        <span class="summary-sub" id="summary-sub">读取 NAS 与监控数据</span>
+      </span>
+    </div>
+    <div class="clock">
+      <div class="clock-time" id="clock-time">--:--</div>
+      <div class="clock-date" id="clock-date"></div>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="card tile" id="tile-cpu">
+      <div class="tile-head"><span class="tile-label">CPU</span><span class="chip" hidden></span></div>
+      <div class="tile-value"><span class="num">--</span><span class="unit">%</span></div>
+      <div class="tile-sub">&nbsp;</div>
+      <div class="meter-wrap"><div class="meter"><div class="meter-fill"></div></div></div>
+    </div>
+    <div class="card tile" id="tile-mem">
+      <div class="tile-head"><span class="tile-label">内存</span><span class="chip" hidden></span></div>
+      <div class="tile-value"><span class="num">--</span><span class="unit">%</span></div>
+      <div class="tile-sub">&nbsp;</div>
+      <div class="meter-wrap"><div class="meter"><div class="meter-fill"></div></div></div>
+    </div>
+    <div class="card tile" id="tile-temp">
+      <div class="tile-head"><span class="tile-label">CPU 温度</span><span class="chip" hidden></span></div>
+      <div class="tile-value"><span class="num">--</span><span class="unit">°C</span></div>
+      <div class="tile-sub">&nbsp;</div>
+      <div class="meter-wrap"><div class="meter"><div class="meter-fill"></div></div></div>
+    </div>
+    <div class="card tile" id="tile-disk">
+      <div class="tile-head"><span class="tile-label">存储空间</span><span class="chip" hidden></span></div>
+      <div class="tile-value"><span class="num">--</span><span class="unit">TB 可用</span></div>
+      <div class="tile-sub">&nbsp;</div>
+      <div class="meter-wrap"><div class="meter"><div class="meter-fill"></div></div></div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-stack">
+    <article class="card chart" id="chart-net">
+      <div class="chart-head">
+        <div>
+          <h2 class="chart-title">全屋上网</h2>
+          <p class="chart-sub">路由器 · 30 分钟</p>
+        </div>
+        <ul class="legend"></ul>
+      </div>
+      <div class="plot"><svg aria-hidden="true"></svg><div class="xhair" hidden></div><div class="tip" hidden></div></div>
+    </article>
+    <article class="card chart" id="chart-disk">
+      <div class="chart-head">
+        <div>
+          <h2 class="chart-title">磁盘读写</h2>
+          <p class="chart-sub">NAS 存储池 · 30 分钟</p>
+        </div>
+        <ul class="legend"></ul>
+      </div>
+      <div class="plot"><svg aria-hidden="true"></svg><div class="xhair" hidden></div><div class="tip" hidden></div></div>
+    </article>
+    </div>
+    <article class="card devices" id="devices">
+      <div class="chart-head">
+        <div>
+          <h2 class="chart-title">设备</h2>
+          <p class="chart-sub" id="dev-sub">路由器</p>
+        </div>
+        <div class="dev-count"><b id="dev-online">--</b><span>台在线</span></div>
+      </div>
+      <div class="dev-row dev-head">
+        <span>设备</span><span>接入</span><span class="num-cell">已连接</span><span class="num-cell">下行</span><span class="num-cell">上行</span>
+      </div>
+      <div id="dev-list"></div>
+    </article>
+  </section>
+
+  <section class="card services" aria-label="服务状态">
+    <div class="svc-row svc-head">
+      <span>服务</span>
+      <span>检测对象</span>
+      <span>状态</span>
+      <span class="num-cell">延迟</span>
+      <span class="num-cell">24 小时</span>
+      <span class="num-cell">7 天</span>
+      <span class="beats-head">
+        <span id="svc-window">最近心跳</span>
+        <span class="beat-key"><i class="ok"></i>正常<i class="bad"></i>离线</span>
+        <span class="beats-updated" id="svc-updated"></span>
+      </span>
+    </div>
+    <div id="svc-list"></div>
+  </section>
+
+</main>
+<script src="labels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
